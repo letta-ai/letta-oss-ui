@@ -121,9 +121,13 @@ export async function disconnectProvider(input: {
 export async function listModels(refresh = false): Promise<ModelOption[]> {
   const reply = await request<ModelsReply>("list_models", { force: refresh });
   const available = reply.available_handles ? new Set(reply.available_handles) : null;
-  const models = reply.entries
-    .filter((entry) => !available || available.has(entry.handle))
-    .map((entry) => ({ id: entry.id, handle: entry.handle, label: entry.label || entry.handle }));
+  const seen = new Set<string>();
+  const models: ModelOption[] = [];
+  for (const { id, handle, label } of reply.entries) {
+    if ((available && !available.has(handle)) || seen.has(handle)) continue;
+    seen.add(handle);
+    models.push({ id, handle, label: label || handle });
+  }
   return await configuredFirst(models);
 }
 

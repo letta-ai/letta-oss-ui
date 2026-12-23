@@ -310,7 +310,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   selectAgent: async (agentId) => {
+    const modelOverrides = { ...get().modelOverrides };
+    delete modelOverrides[NEW_CHAT];
     set({
+      modelOverrides,
       agentId,
       conversations: [],
       conversationsLoaded: false,
