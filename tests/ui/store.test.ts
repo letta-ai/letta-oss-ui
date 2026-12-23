@@ -328,6 +328,17 @@ describe("selectors", () => {
 describe("agents", () => {
   beforeEach(connect);
 
+  it("clears only the new chat model override when switching agents", async () => {
+    useAppStore.setState({ modelOverrides: { "conv-1": "provider/chat" } });
+    state().setModel("provider/manual");
+    expect(selectModel(state(), "new")).toBe("provider/manual");
+
+    await state().selectAgent("agent-1");
+
+    expect(selectModel(state(), "new")).toBe("provider/one");
+    expect(selectModel(state(), "conv-1")).toBe("provider/chat");
+  });
+
   it("moves to another agent after the selected one is deleted", async () => {
     bridge.listAgents.mockResolvedValue([agents[0]!]);
     bridge.getSettings.mockResolvedValue({ ...settings, agentId: null });

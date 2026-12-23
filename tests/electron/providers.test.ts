@@ -110,6 +110,16 @@ describe("listModels", () => {
     expect(request).toHaveBeenCalledWith("list_models", { force: false });
   });
 
+  it("keeps the first entry for each handle in catalog order", async () => {
+    request.mockResolvedValue({
+      entries: [...entries, { id: "a-high", handle: "p/a", label: "Model A High" }],
+    });
+    expect(await providers.listModels()).toEqual([
+      entries[0],
+      { id: "b", handle: "p/b", label: "p/b" },
+    ]);
+  });
+
   it("lists everything when availability is unknown, and can bypass the cache", async () => {
     request.mockResolvedValue({ entries, available_handles: null });
     expect(await providers.listModels(true)).toHaveLength(2);
